@@ -82,7 +82,7 @@ class FastStatsBridge(
 
     companion object {
         fun trackBootstrapError(throwable: Throwable) {
-            runCatching {
+            val _ = runCatching {
                 val errorTrackerClass = Class.forName("dev.faststats.core.ErrorTracker")
                 val tracker = errorTrackerClass.getMethod("contextAware").invoke(null)
                 tracker.javaClass.getMethod("trackError", Throwable::class.java).invoke(tracker, throwable)
