@@ -1,5 +1,6 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.gradle.api.file.DuplicatesStrategy
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     kotlin("jvm")
@@ -57,13 +58,17 @@ dependencies {
     testImplementation(libs.faststats.bukkit)
 }
 
-val targetJavaVersion = 25
+// Match Paper's Java 21 bytecode so the declared older Spigot runtimes can load it.
+val targetJavaVersion = 21
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(targetJavaVersion))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+    targetCompatibility = JavaVersion.VERSION_21
 }
-
 kotlin {
-    jvmToolchain(targetJavaVersion)
+    compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
+}
+tasks.withType<JavaCompile>().configureEach {
+    options.release.set(targetJavaVersion)
 }
 
 tasks {
@@ -134,3 +139,4 @@ plugindeployer {
     folia { dir = "/home/debian/server/Folia/26.1.2/plugins" } //ostatnia wersja dla Folia
     spigot { dir = "/home/debian/server/Spigot/26.2/plugins" } //ostatnia wersja dla Spigot
 }
+
