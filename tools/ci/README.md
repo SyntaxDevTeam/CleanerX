@@ -31,3 +31,7 @@ Publication waits for the entire snapshot matrix (if present) and every existing
 A snapshot build creates a GitHub prerelease tagged `snapshot-{run_number}-{commit_sha_prefix}`, with GitHub-generated release notes and the original candidate JARs, SHA256SUMS, manifest and coverage matrix. A rerun resumes the same tag. GitHub's token needs `contents: write` only in the publication job. No token is provided to PR execution. Build Explorer and GitHub are separate external systems: a failure between their uploads may require rerunning the publication job; there is no cross-service transaction.
 
 Minecraft versions before 26 run on Java 21; Minecraft 26+ and proxies run on Java 25. BuildTools likewise uses the Java version required by its target revision. Downloads use official PaperMC Fill v3, Spigot BuildTools and BungeeCord Jenkins sources. PaperMC downloads are checked against the supplied SHA-256. Exact server build identities are retained in each runtime report.
+
+## CleanerX Java compatibility
+
+Both server distributions target Java 21 (class-file major 65) and restrict Java/Kotlin compilation to Java 21 JDK APIs. The Gradle compiler toolchain remains JDK 25 to resolve newer optional APIs (FlectonePulse). Before staging either a DEV or SNAPSHOT distribution, CI inspects every class in the shaded JAR, including bundled libraries and multi-release variants applicable to Java 21, and rejects newer or preview bytecode. This check does not replace runtime compatibility testing of external dependencies and server APIs.

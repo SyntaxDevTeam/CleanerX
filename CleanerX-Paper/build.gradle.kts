@@ -57,11 +57,15 @@ dependencies {
 val targetJavaVersion = 21
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+    sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
 }
 
 kotlin {
-    compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_21)
+        freeCompilerArgs.add("-Xjdk-release=21")
+    }
 }
 
 tasks.withType<JavaCompile>().configureEach {

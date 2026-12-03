@@ -77,6 +77,33 @@ def config():
 def gradle(*args):
     return subprocess.check_output(['bash', './gradlew', *args, '--console=plain', '--no-daemon'], cwd=ROOT, text=True)
 
+def verify_java21_bytecode(jar):
+    """Reject classes loadable on Java 21 that require a newer JVM or preview features."""
+    checked = 0
+    incompatible = []
+    for entry in jar.infolist():
+        if not entry.filename.endswith('.class'):
+            continue
+        versioned = re.match(r'^META-INF/versions/(\d+)/', entry.filename)
+        if versioned and int(versioned.group(1)) > 21:
+            # Higher multi-release variants are not selected by a Java 21 JVM.
+            continue
+        with jar.open(entry) as stream:
+            header = stream.read(8)
+        if len(header) != 8 or header[:4] != b'\xca\xfe\xba\xbe':
+            raise ValueError(f'Invalid class header: {entry.filename}')
+        minor = int.from_bytes(header[4:6], 'big')
+        major = int.from_bytes(header[6:8], 'big')
+        checked += 1
+        if major > 65 or minor == 65535:
+            incompatible.append(f'{entry.filename} (major={major}, minor={minor})')
+    if not checked:
+        raise ValueError('Distribution contains no Java classes')
+    if incompatible:
+        raise ValueError('Java 21 incompatible classes: ' + '; '.join(incompatible[:20])
+                         + f' ({len(incompatible)} total)')
+    return checked
+
 def stage():
     dist = ROOT / 'dist'
     if dist.exists(): shutil.rmtree(dist)
@@ -93,6 +120,7 @@ def stage():
         if not expected.is_file():
             raise ValueError(f'Expected unique distribution missing: {expected}')
         with zipfile.ZipFile(expected) as jar:
+            print(f'{expected.name}: {verify_java21_bytecode(jar)} Java 21-compatible classes')
             descriptor_name = {'paper': 'paper-plugin.yml', 'spigot': 'plugin.yml',
                                'velocity': 'velocity-plugin.json', 'bungeecord': 'bungee.yml'}[p['platform']]
             descriptor = jar.read(descriptor_name).decode()

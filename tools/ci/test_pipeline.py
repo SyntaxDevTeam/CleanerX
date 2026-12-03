@@ -3,6 +3,9 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+import io
+import struct
+import zipfile
 from unittest.mock import patch
 import pipeline
 
@@ -127,6 +130,34 @@ class ContractTests(unittest.TestCase):
                 self.assertEqual(coverage['unavailable'][0]['version'],'1.21.2')
                 matrix=json.loads((root/'output').read_text().splitlines()[0].split('=',1)[1])
                 self.assertEqual(set(matrix),{'include'})
+
+    def test_java21_bytecode_gate(self):
+        def classfile(major, minor=0):
+            return struct.pack('>IHH', 0xCAFEBABE, minor, major)
+
+        def verify(entries):
+            archive = io.BytesIO()
+            with zipfile.ZipFile(archive, 'w') as jar:
+                for path, data in entries.items():
+                    jar.writestr(path, data)
+            with zipfile.ZipFile(archive) as jar:
+                return pipeline.verify_java21_bytecode(jar)
+
+        self.assertEqual(verify({'Plugin.class':classfile(65),
+                                 'dependency/Library.class':classfile(52),
+                                 'META-INF/versions/21/Plugin.class':classfile(65),
+                                 'META-INF/versions/25/Plugin.class':classfile(69)}), 3)
+        for path, data in [('Plugin.class',classfile(69)),
+                           ('dependency/Library.class',classfile(66)),
+                           ('META-INF/versions/21/Plugin.class',classfile(69)),
+                           ('Plugin.class',classfile(65,65535))]:
+            with self.subTest(path=path, data=data):
+                with self.assertRaisesRegex(ValueError,'Java 21 incompatible classes'):
+                    verify({path:data})
+        with self.assertRaisesRegex(ValueError,'Invalid class header'):
+            verify({'Plugin.class':b'invalid'})
+        with self.assertRaisesRegex(ValueError,'contains no Java classes'):
+            verify({'plugin.yml':b'name: CleanerX'})
 
     def test_cleanerx_product_contract(self):
         products = pipeline.config()

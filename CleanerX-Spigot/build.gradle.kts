@@ -1,5 +1,7 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.gradle.api.file.DuplicatesStrategy
+import org.gradle.api.attributes.java.TargetJvmVersion
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     kotlin("jvm")
@@ -57,13 +59,32 @@ dependencies {
     testImplementation(libs.faststats.bukkit)
 }
 
-val targetJavaVersion = 25
+// Build with JDK 25 for newer optional APIs, but emit Java 21-compatible classes.
+val targetJavaVersion = 21
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(targetJavaVersion))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
 }
 
 kotlin {
-    jvmToolchain(targetJavaVersion)
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_21)
+        freeCompilerArgs.add("-Xjdk-release=21")
+    }
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.release.set(targetJavaVersion)
+}
+
+// Optional FlectonePulse API requires Java 25; it is not bundled.
+listOf(
+    configurations.compileClasspath,
+    configurations.testCompileClasspath,
+    configurations.testRuntimeClasspath
+).forEach {
+    it.configure { attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25) }
 }
 
 tasks {
