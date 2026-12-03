@@ -1,0 +1,26 @@
+[
+  {
+    "id": "cleanerx-paper",
+    "project": "cleanerx",
+    "plugin": "CleanerX",
+    "platform": "paper",
+    "family": "server",
+    "gradle_project": ":CleanerX-Paper",
+    "jar_dir": "CleanerX-Paper/build/libs",
+    "archive_base": "CleanerX-Paper",
+    "artifact_base": "CleanerX-Paper",
+    "version_source": "CleanerX-Paper/src/main/kotlin/pl/syntaxdevteam/cleanerx/loader/VersionChecker.kt"
+  },
+  {
+    "id": "cleanerx-spigot",
+    "project": "cleanerx",
+    "plugin": "CleanerX",
+    "platform": "spigot",
+    "family": "server",
+    "gradle_project": ":CleanerX-Spigot",
+    "jar_dir": "CleanerX-Spigot/build/libs",
+    "archive_base": "CleanerX-Spigot",
+    "artifact_base": "CleanerX-Spigot",
+    "version_source": "CleanerX-Spigot/src/main/kotlin/pl/syntaxdevteam/cleanerx/loader/VersionChecker.kt"
+  }
+]
