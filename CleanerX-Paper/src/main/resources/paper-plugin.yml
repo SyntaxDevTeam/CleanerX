@@ -25,3 +25,25 @@ dependencies:
     PunisherX:
       load: BEFORE
       required: false
+
+permissions:
+  cleanerx.cmd.crx:
+    description: Use /cleanerx (help, version, reload, reset of a curse counter).
+    default: op
+  cleanerx.cmd.clean:
+    description: Clear the chat with /cleanx.
+    default: op
+  cleanerx.cmd.blacklist:
+    description: Manage the blacklist of forbidden words with /blacklistx.
+    default: op
+  cleanerx.cmd.whitelist:
+    description: Manage the whitelist of allowed words with /whitelistx.
+    default: op
+  cleanerx.*:
+    description: All CleanerX permissions.
+    default: op
+    children:
+      cleanerx.cmd.crx: true
+      cleanerx.cmd.clean: true
+      cleanerx.cmd.blacklist: true
+      cleanerx.cmd.whitelist: true

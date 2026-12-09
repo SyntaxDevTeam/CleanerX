@@ -11,6 +11,17 @@ plugins {
     id("xyz.jpenilla.run-paper")
     id("pl.syntaxdevteam.plugindeployer")
     kotlin("plugin.lombok")
+    id("pl.syntaxdevteam.permission-catalog")
+}
+
+// Permission catalog for the role generator on SyntaxDevTeam.pl; the Paper and Spigot descriptors are the one source.
+permissionCatalog {
+    pluginName.set("CleanerX")
+    namespace.set("cleanerx")
+    descriptors.from("src/main/resources/paper-plugin.yml", "../CleanerX-Spigot/src/main/resources/plugin.yml")
+    sources.from("src/main/kotlin", "../CleanerX-Spigot/src/main/kotlin")
+    // roles.yml roles as cleanerx.role.<role> (SyntaxCore RoleBundles); the templates are the default roles.yml
+    roleBundles.set(true)
 }
 
 repositories {
