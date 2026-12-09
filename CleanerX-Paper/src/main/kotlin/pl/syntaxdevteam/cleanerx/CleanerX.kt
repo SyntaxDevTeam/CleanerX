@@ -49,6 +49,9 @@ class CleanerX : JavaPlugin(), Listener {
     var flectonePulseMode: Boolean = false
     var flectonePulseFormattingHooked: Boolean = false
 
+    /** roles.yml roles as cleanerx.role.<role> (SyntaxCore role bundles); null while disabled. */
+    private var roleBundles: pl.syntaxdevteam.core.permission.RoleBundles? = null
+
     override fun onEnable() {
         try {
             SyntaxCore.registerUpdateSources(
@@ -61,6 +64,7 @@ class CleanerX : JavaPlugin(), Listener {
             fastStatsBridge.ready()
             placeholderFix()
             versionChecker.checkAndLog()
+            roleBundles = pl.syntaxdevteam.core.permission.RoleBundles(this, "cleanerx").also { it.start() }
         } catch (exception: Exception) {
             reportError(exception)
             throw exception
@@ -68,6 +72,8 @@ class CleanerX : JavaPlugin(), Listener {
     }
 
     override fun onDisable() {
+        roleBundles?.close()
+        roleBundles = null
         AsyncChatEvent.getHandlerList().unregister(this as Plugin)
         fastStatsBridge.shutdown()
         pluginInitializer.onDisable()
@@ -78,6 +84,7 @@ class CleanerX : JavaPlugin(), Listener {
     }
 
     fun restartMyTask() {
+        roleBundles?.reload()
         try {
             messageHandler.reloadMessages()
         } catch (e: Exception) {

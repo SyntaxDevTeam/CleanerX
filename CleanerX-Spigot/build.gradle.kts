@@ -108,6 +108,8 @@ val runtimeLibraryVersions = mapOf(
 )
 
 tasks.processResources {
+    // Default roles.yml (catalog templates), written next to the catalog by the Paper module.
+    from(project(":CleanerX-Paper").tasks.named("generatePermissionCatalog", pl.syntaxdevteam.gradle.catalog.GeneratePermissionCatalog::class.java).flatMap { it.resources })
     val props = mapOf("version" to version, "description" to description)
     inputs.properties(props + runtimeLibraryVersions)
     filteringCharset = "UTF-8"
