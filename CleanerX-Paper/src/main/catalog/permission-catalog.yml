@@ -1,0 +1,38 @@
+# Permission catalog metadata for the role generator on SyntaxDevTeam.pl.
+# Permissions, their `default` and English descriptions come from CleanerX-Paper paper-plugin.yml and
+# CleanerX-Spigot plugin.yml (the one source; both must declare the same). This file adds the
+# category, the Polish description and the ready roles.
+# Format: https://github.com/SyntaxDevTeam/sdt-gradle-plugins (permission-catalog).
+
+categories:
+  - id: chat
+    name: { pl: Czat, en: Chat }
+  - id: words
+    name: { pl: Listy słów, en: Word lists }
+  - id: admin
+    name: { pl: Administracja, en: Administration }
+
+permissions:
+  cleanerx.cmd.clean:
+    category: chat
+    pl: Pozwala wyczyścić czat komendą /cleanx.
+  cleanerx.cmd.blacklist:
+    category: words
+    pl: Pozwala zarządzać listą zakazanych słów (/blacklistx).
+  cleanerx.cmd.whitelist:
+    category: words
+    pl: Pozwala zarządzać listą dozwolonych słów (/whitelistx).
+  cleanerx.cmd.crx:
+    category: admin
+    pl: Pozwala używać /cleanerx – pomoc, wersja, przeładowanie i zerowanie licznika przekleństw gracza.
+
+templates:
+  - name: helper
+    include: []
+    permissions: [cleanerx.cmd.clean]
+  - name: moderator
+    include: [helper]
+    permissions: [cleanerx.cmd.blacklist, cleanerx.cmd.whitelist]
+  - name: admin
+    include: [moderator]
+    permissions: [cleanerx.cmd.crx]

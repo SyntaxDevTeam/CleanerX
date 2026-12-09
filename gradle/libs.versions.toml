@@ -3,6 +3,7 @@ kotlin = "2.5.0-RC"
 shadow = "9.6.1"
 run-paper = "3.1.0"
 plugin-deployer = "1.0.6-R0.2-SNAPSHOT"
+permission-catalog = "1.1.0"
 paper = "1.20.6-R0.1-SNAPSHOT"
 spigot = "1.21.11-R0.2-SNAPSHOT"
 aether = "1.1.0"
@@ -63,3 +64,4 @@ kotlin-lombok = { id = "org.jetbrains.kotlin.plugin.lombok", version.ref = "kotl
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
 run-paper = { id = "xyz.jpenilla.run-paper", version.ref = "run-paper" }
 plugin-deployer = { id = "pl.syntaxdevteam.plugindeployer", version.ref = "plugin-deployer" }
+permission-catalog = { id = "pl.syntaxdevteam.permission-catalog", version.ref = "permission-catalog" }

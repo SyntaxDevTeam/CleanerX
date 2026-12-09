@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.shadow) apply false
     alias(libs.plugins.run.paper) apply false
     alias(libs.plugins.plugin.deployer) apply false
+    alias(libs.plugins.permission.catalog) apply false
 }
 
 group = "pl.syntaxdevteam"
