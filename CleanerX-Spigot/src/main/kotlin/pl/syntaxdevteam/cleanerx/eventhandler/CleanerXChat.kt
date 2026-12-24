@@ -43,8 +43,7 @@ class CleanerXChat(
                 return
             }
 
-            val words = message.split("\\s+".toRegex())
-            val swearCount = words.count { wordFilter.containsBannedWord(it) }
+            val swearCount = wordFilter.countBannedWords(message)
 
             if (swearCount > 0) {
                 event.message = wordFilter.censorMessage(message, fullCensorship)

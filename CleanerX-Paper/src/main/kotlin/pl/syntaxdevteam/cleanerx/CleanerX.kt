@@ -96,6 +96,8 @@ class CleanerX : JavaPlugin(), Listener {
         reloadConfig()
         configHandler = ConfigHandler(this)
         configHandler.verifyAndUpdateConfig()
+        wordFilter.reloadFromFiles()
+        swearCounter.reloadThresholds()
 
         try{
             HandlerList.unregisterAll(this as org.bukkit.plugin.Plugin)

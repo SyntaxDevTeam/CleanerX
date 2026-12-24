@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.5.10] - Unreleased
+
+### Bug fixes
+
+* Punishment thresholds can no longer be skipped when one message contains several swear words. Every threshold passed by a message runs its command, starting with the lowest.
+* Banned phrases of several words are now censored and counted in regular chat, and whitelisted phrases are respected. Overlapping matches count as one offense.
+* Words removed with `/whitelistx remove` are censored again immediately.
+* `/crx reload` now applies changed punishment thresholds and manual edits to `banned_words.yml` and `whitelist_words.yml`.
+* An invalid entry in `swear-word-thresholds` is skipped with a warning instead of stopping the plugin from starting.
+* Update settings now work. The old `checkForUpdates` and `autoDownloadUpdates` options had no effect; their values are moved automatically to `update.check-for-updates` and `update.auto-download`. **If you had set `autoDownloadUpdates: true`, updates will now be downloaded.**
+
 ## [1.5.9] - Unreleased
 
 ### Compatibility

@@ -10,6 +10,7 @@ import pl.syntaxdevteam.cleanerx.base.WordFilter
 import pl.syntaxdevteam.cleanerx.commands.CommandManager
 import pl.syntaxdevteam.cleanerx.common.BannedWordsSynchronizer
 import pl.syntaxdevteam.cleanerx.common.ConfigHandler
+import pl.syntaxdevteam.cleanerx.common.LegacyUpdateSettings
 import pl.syntaxdevteam.cleanerx.loader.LibraryLoader
 import pl.syntaxdevteam.cleanerx.loader.PluginInitializer
 import pl.syntaxdevteam.cleanerx.loader.VersionChecker
@@ -65,6 +66,11 @@ class CleanerX : JavaPlugin(), Listener {
 
     override fun onEnable() {
         try {
+            // SyntaxCore reads the update settings during init, so the old keys must be moved first.
+            saveDefaultConfig()
+            if (LegacyUpdateSettings.migrate(File(dataFolder, "config.yml"))) {
+                reloadConfig()
+            }
             SyntaxCore.registerUpdateSources(
                 GitHubSource("SyntaxDevTeam/CleanerX"),
                 ModrinthSource("zJ4dsnYc")
@@ -104,6 +110,8 @@ class CleanerX : JavaPlugin(), Listener {
         reloadConfig()
         configHandler = ConfigHandler(this)
         configHandler.verifyAndUpdateConfig()
+        wordFilter.reloadFromFiles()
+        swearCounter.reloadThresholds()
 
         try {
             HandlerList.unregisterAll(this as org.bukkit.plugin.Plugin)

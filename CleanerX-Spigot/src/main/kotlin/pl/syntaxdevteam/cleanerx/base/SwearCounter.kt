@@ -15,13 +15,14 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class SwearCounter(private val plugin: CleanerX) {
     private val playerSwearCounts = ConcurrentHashMap<UUID, Int>()
-    private val thresholds = plugin.config.getConfigurationSection("swear-word-thresholds")?.getKeys(false)
-        ?.associateBy({ it.toInt() }, { plugin.config.getString("swear-word-thresholds.$it")!! })
-        ?: emptyMap()
+
+    /** Commands by swear count, in ascending order. */
+    @Volatile
+    private var thresholds: List<Pair<Int, String>> = loadThresholds()
 
     /**
      * Increments the swear count for a given player by the specified amount.
-     * If the new count matches any configured threshold, the corresponding command is executed.
+     * The command of every threshold reached or passed by this increment is executed, lowest first.
      *
      * @param player The player whose swear count is to be incremented.
      * @param swearCount The number of swear words to add to the player's count.
@@ -32,8 +33,9 @@ class SwearCounter(private val plugin: CleanerX) {
             (currentCount ?: 0) + swearCount
         } ?: swearCount
 
+        val previousCount = count - swearCount
         thresholds.forEach { (threshold, command) ->
-            if (count == threshold) {
+            if (threshold in (previousCount + 1)..count) {
                 val formattedCommand = command.replace("{player}", player.name)
                 Bukkit.getScheduler().runTask(plugin, Runnable {
                     plugin.logger.debug("Attempting to send command: $formattedCommand")
@@ -52,5 +54,24 @@ class SwearCounter(private val plugin: CleanerX) {
     fun resetSwearCount(player: Player) {
         plugin.logger.debug("The words counted have been reset")
         playerSwearCounts.remove(player.uniqueId)
+    }
+
+    /** Reads the thresholds from the current configuration again. */
+    fun reloadThresholds() {
+        thresholds = loadThresholds()
+    }
+
+    private fun loadThresholds(): List<Pair<Int, String>> {
+        val section = plugin.config.getConfigurationSection("swear-word-thresholds") ?: return emptyList()
+        return section.getKeys(false).mapNotNull { key ->
+            val threshold = key.toIntOrNull()
+            val command = section.getString(key)
+            if (threshold == null || command == null) {
+                plugin.logger.warning("Ignoring invalid entry in swear-word-thresholds: $key")
+                null
+            } else {
+                threshold to command
+            }
+        }.sortedBy { it.first }
     }
 }
