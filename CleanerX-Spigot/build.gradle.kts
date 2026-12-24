@@ -52,6 +52,9 @@ dependencies {
 
     testImplementation(libs.kotlin.test.junit5)
     testImplementation(libs.guava)
+    testImplementation(libs.spigot.api)
+    testImplementation(libs.messagehandler.spigot)
+    testImplementation(libs.mockk)
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.inline)
     testImplementation(libs.mockito.kotlin)
@@ -93,6 +96,7 @@ tasks {
     }
     test {
         useJUnitPlatform()
+        jvmArgs("-XX:+EnableDynamicAgentLoading", "-Xshare:off")
     }
 }
 

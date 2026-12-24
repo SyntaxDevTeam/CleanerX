@@ -22,8 +22,7 @@ class WordFilter(private val plugin: CleanerX) {
      * Loads the banned words and whitelist words from the configuration files.
      */
     init {
-        reloadBannedWordsFromFile()
-        loadWhitelistWords()
+        reloadFromFiles()
     }
 
     /**
@@ -37,6 +36,12 @@ class WordFilter(private val plugin: CleanerX) {
         }
         val config = YamlConfiguration.loadConfiguration(file)
         updateBannedWords(config.getStringList("bannedWords"))
+    }
+
+    /** Reads both word lists from disk again. */
+    fun reloadFromFiles() {
+        reloadBannedWordsFromFile()
+        loadWhitelistWords()
     }
 
     /**
@@ -79,6 +84,33 @@ class WordFilter(private val plugin: CleanerX) {
         }
 
         return false
+    }
+
+    /**
+     * Counts banned words and phrases in the whole message, ignoring whitelisted ones.
+     * Overlapping matches, such as a word and a phrase containing it, count as one.
+     */
+    fun countBannedWords(message: String): Int {
+        if (message.isBlank() || bannedPatterns.isEmpty()) {
+            return 0
+        }
+
+        val normalizedMessage = buildNormalizedMessage(message)
+        val whitelistedRanges = collectWhitelistRanges(normalizedMessage)
+        val matches = bannedPatterns
+            .flatMap { pattern -> pattern.pattern.findAll(normalizedMessage.normalized).map { it.range } }
+            .filterNot { isRangeWhitelisted(it, whitelistedRanges) }
+            .sortedBy { it.first }
+
+        var count = 0
+        var lastEnd = -1
+        for (range in matches) {
+            if (range.first > lastEnd) {
+                count++
+            }
+            lastEnd = maxOf(lastEnd, range.last)
+        }
+        return count
     }
 
     /**
@@ -198,6 +230,7 @@ class WordFilter(private val plugin: CleanerX) {
         val lowerWord = word.lowercase(Locale.ROOT)
         return if (whitelistWords.contains(lowerWord)) {
             whitelistWords.remove(lowerWord)
+            whitelistPatterns = whitelistWords.mapNotNull { toFilterPattern(it, allowSuffix = false) }
             saveWhitelistWords()
             plugin.logger.info("Word $word removed from whitelist.")
             true
