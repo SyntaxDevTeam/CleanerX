@@ -9,6 +9,7 @@
 * Words removed with `/whitelistx remove` are censored again immediately.
 * `/crx reload` now applies changed punishment thresholds and manual edits to `banned_words.yml` and `whitelist_words.yml`.
 * An invalid entry in `swear-word-thresholds` is skipped with a warning instead of stopping the plugin from starting.
+* FastStats statistics and error reports work again. The plugin still looked for the class names used before FastStats 0.32.
 * Update settings now work. The old `checkForUpdates` and `autoDownloadUpdates` options had no effect; their values are moved automatically to `update.check-for-updates` and `update.auto-download`. **If you had set `autoDownloadUpdates: true`, updates will now be downloaded.**
 
 ## [1.5.9] - Unreleased
