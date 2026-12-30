@@ -13,7 +13,6 @@ import pl.syntaxdevteam.cleanerx.common.ConfigHandler
 import pl.syntaxdevteam.cleanerx.common.ListenerRegistrationMetrics
 import pl.syntaxdevteam.cleanerx.eventhandler.CleanerXChat
 import pl.syntaxdevteam.cleanerx.eventhandler.PlayerQuitListener
-import pl.syntaxdevteam.cleanerx.eventhandler.PlayerJoinListener
 import net.flectone.pulse.FlectonePulseAPI
 import net.flectone.pulse.platform.registry.ListenerRegistry
 import pl.syntaxdevteam.cleanerx.integration.FlectonePulseListener
@@ -90,7 +89,6 @@ class PluginInitializer(private val plugin: CleanerX) {
         // Rejestracja API w Services Managerze
         plugin.server.servicesManager.register(CleanerXAPI::class.java, plugin.api, plugin, ServicePriority.Normal)
         plugin.server.pluginManager.registerEvents(PlayerQuitListener(plugin), plugin)
-        plugin.server.pluginManager.registerEvents(PlayerJoinListener(plugin), plugin)
     }
 
     private fun hookPunisherX() {
